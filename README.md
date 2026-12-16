@@ -26,10 +26,6 @@ The indexer caught up on Sepolia, then replayed **191 events** and inserted **ze
 
 Two RPCs can agree and still be stale. This Telegram bot tracks how long their shared block height stays unchanged and sends a recovery alert when both advance. [Try it locally](https://github.com/hieuvoq/rpc-watch-bot#try-it-locally).
 
----
+## GitHub Wrapped · My work account [@hieuvq98](https://github.com/hieuvq98)
 
-<p align="center">
-  <a href="https://www.gitwrap.tech/u/hieuvoq"><img src="assets/gitwrap-2026.png" width="315" alt="Hieu’s 2026 GitWrap card for public GitHub activity. Go was the top language and erc20-check was the top repository."></a>
-  <br>
-  <a href="https://www.gitwrap.tech/u/hieuvoq">Explore my 2026 GitWrap</a> · Public activity through November 30
-</p>
+[![GitHub Wrapped for my work account @hieuvq98](https://git-wrapped.com/api/github/wrapped-card?username=hieuvq98&theme=0)](https://git-wrapped.com/profiles/hieuvq98)
