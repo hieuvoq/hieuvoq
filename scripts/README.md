@@ -1,6 +1,8 @@
 # Profile cards
 
-Run `python3 scripts/profile.py` from the repository root to render four SVGs in `dist/`. The script uses the Python standard library and reads GitHub’s public contribution calendars without authentication. Each account has its own 365-day total and active-day count. Each chart scales 12 weekly totals to its own peak. The snake follows a fixed path over the work account’s last 112 days.
+Run `python3 scripts/profile.py` from the repository root to render four SVGs in `dist/`. The script uses the Python standard library and reads GitHub’s public contribution calendars without authentication. Each account has its own 365-day total and active-day count. Each chart scales 12 weekly totals to its own peak. The snake hunts across the work account’s last 112 days. Four or five stars are visible at once. More active days attract food more often and pulse more brightly. A star disappears when the head reaches it, and another appears elsewhere after a short delay. The daily date seeds the same loop for all four cards. The animation uses only SVG and respects reduced motion.
+
+Run `python3 -m unittest discover -s scripts` to check the chase logic.
 
 The [workflow](../.github/workflows/profile.yml) runs daily at 23:23 UTC and can also run manually on main. It publishes only to `codex/profile-assets`. If calendar parsing fails, the previous cards stay in place.
 

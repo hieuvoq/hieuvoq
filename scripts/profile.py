@@ -7,6 +7,8 @@ import sys
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
+from chase import render_chase
+
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 PERSONAL, WORK = 'hieuvoq', 'hieuvq98'
 DAY = timedelta(days=1)
@@ -162,27 +164,19 @@ class Profile:
         size = 19 if mobile else 14
         # Sixteen complete rolling weeks, with the most recent day at bottom right.
         start = self.end - 111 * DAY
+        grid = {}
         for x in range(16):
             for y in range(7):
                 level = self.work[start + DAY * (7*x+y)][1]
+                grid[x, y] = level
                 p.append(rect(70+29*x, 65+30*y, 25, 26, self.levels[level], 6))
         for i in range(7):
             d = start + i * DAY
             if d.weekday() in (0, 2, 4):
                 weekday = ('Mon', 'Wed', 'Fri')[d.weekday()//2]
                 p.append(label(56, 83+30*i, weekday, self.dim, size, 500, 'end'))
-        # The closed path visits every cell once, returning along the top row.
-        route = [(x, y) for x in range(16) for y in
-                 (range(1, 7) if x%2 == 0 else range(6, 0, -1))]
-        route += [(x, 0) for x in reversed(range(16))]
-        path = 'M' + ' L'.join(f'{82.5+29*x},{78+30*y}' for x,y in route) + ' Z'
-        p.append('<g class="snake">')
-        for i, c in enumerate(['#ff7364','#ff9944','#ffb54c','#ffcb63','#ffdd89']):
-            p.append('<g>' + rect(-12,-12,24,24,c,6,'#62391a'))
-            if i == 0:
-                p.append('<circle cx="-4" cy="-2" r="2.6"/><circle cx="4" cy="-2" r="2.6"/>')
-            p.append(f'<animateMotion path="{path}" dur="27s" begin="{-6+i*(27/112):.4f}s" repeatCount="indefinite"/></g>')
-        p += ['</g>', label(20, 313, 'Less', self.dim, size)]
+        p.append(render_chase(grid, self.end.isoformat(), self.dark))
+        p.append(label(20, 313, 'Less', self.dim, size))
         for i,c in enumerate(self.levels):
             p.append(rect(73+19*i,300,15,15,c,3))
         p += [label(175, 313, 'More', self.dim, size),

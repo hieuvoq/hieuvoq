@@ -1,8 +1,8 @@
 <picture>
-  <source media="(max-width: 760px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-dark-mobile.svg?layout=2">
-  <source media="(max-width: 760px)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-light-mobile.svg?layout=2">
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-dark.svg">
-  <img width="100%" src="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-light.svg" alt="Hieu Vo · Backend Blockchain. I build DEX routing, swap simulation, pricing and indexing services for EVM and Sui using Go, Node.js and TypeScript. Public contributions for @hieuvoq and @hieuvq98 are shown separately.">
+  <source media="(max-width: 760px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-dark-mobile.svg?chase=1">
+  <source media="(max-width: 760px)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-light-mobile.svg?chase=1">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-dark.svg?chase=1">
+  <img width="100%" src="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-light.svg?chase=1" alt="Hieu Vo · Backend Blockchain. I build DEX routing, swap simulation, pricing and indexing services for EVM and Sui using Go, Node.js and TypeScript. Public contributions for @hieuvoq and @hieuvq98 are shown separately.">
 </picture>
 
 <p align="center">
