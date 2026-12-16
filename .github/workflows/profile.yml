@@ -1,0 +1,38 @@
+name: Refresh profile cards
+on:
+  schedule:
+    - cron: '23 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: false
+
+jobs:
+  render:
+    if: github.repository == 'hieuvoq/hieuvoq' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Generate all four cards from public calendars
+        run: python3 scripts/profile.py
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: codex/profile-assets
+          path: published
+      - name: Publish only changed SVGs
+        working-directory: published
+        run: |
+          cp ../dist/profile-*.svg .
+          git add -- profile-*.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Refresh public GitHub activity"
+          git push origin HEAD:refs/heads/codex/profile-assets

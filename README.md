@@ -1,31 +1,39 @@
-![Hieu Vo · Backend Blockchain · Go, Node and EVM. Logs flow through an indexer into a database.](assets/backend-blockchain.svg)
+<picture>
+  <source media="(max-width: 760px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-dark-mobile.svg">
+  <source media="(max-width: 760px)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-light-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-dark.svg">
+  <img width="100%" src="https://raw.githubusercontent.com/hieuvoq/hieuvoq/codex/profile-assets/profile-light.svg" alt="Hieu Vo · Backend Blockchain. I build DEX routing, swap simulation, pricing and indexing services for EVM and Sui using Go, Node.js and TypeScript. Public contributions for @hieuvoq and @hieuvq98 are shown separately.">
+</picture>
 
-I’m Hieu. I build Go tools to check what Ethereum indexers record, what tokens let traders do, and when RPC nodes fall behind.
+<p align="center">
+  <a href="https://github.com/hieuvoq/evm-log-diff">evm-log-diff</a> ·
+  <a href="https://github.com/hieuvoq/erc20-check">erc20-check</a> ·
+  <a href="https://github.com/hieuvoq/chain-event-indexer">chain-event-indexer</a> ·
+  <a href="https://github.com/hieuvoq/rpc-watch-bot">rpc-watch-bot</a>
+</p>
 
-## Alice paid Bob. Why does the indexer say Bob paid Alice?
+<details>
+<summary><strong>Project demos &amp; mainnet reports</strong></summary>
 
-A contract upgrade moved `indexed` from the payer to the recipient. The event signature stayed the same. Both ABIs decoded the payment of **100 units** without an error, but the old ABI swapped the two addresses.
+### Alice paid Bob. Why does the indexer say Bob paid Alice?
 
-[![evm-log-diff decodes one log twice. The old ABI shows Bob paying Alice. The new ABI shows Alice paying Bob.](assets/alice-bob.gif)](https://github.com/hieuvoq/evm-log-diff#try-it-with-alice-and-bob)
+A contract upgrade moved `indexed` from the payer to the recipient. Both ABIs decoded the same 100-unit payment without an error. The old ABI reversed the addresses.
 
-[**Run the Alice/Bob demo**](https://github.com/hieuvoq/evm-log-diff#try-it-with-alice-and-bob) · [Explore evm-log-diff](https://github.com/hieuvoq/evm-log-diff) · Works offline
+[![The old ABI shows Bob paying Alice. The new ABI shows Alice paying Bob.](assets/alice-bob.gif)](https://github.com/hieuvoq/evm-log-diff#try-it-with-alice-and-bob)
 
-## More experiments
+[Run the Alice/Bob demo offline](https://github.com/hieuvoq/evm-log-diff#try-it-with-alice-and-bob)
 
-### [erc20-check](https://github.com/hieuvoq/erc20-check) · Can a wallet sell what it can transfer?
+- **Token checks** · On two mainnet forks, a wallet could transfer Digital Minimalism, but selling half or all of its balance reverted. USDC trades succeeded on both forks. [Read the CRITICAL report](https://github.com/hieuvoq/erc20-check#mainnet-example-why-digital-minimalism-received-critical) or [inspect FLOKI’s transfer taxes](https://github.com/hieuvoq/erc20-check#mainnet-example-why-floki-received-notice).
+- **Event indexing** · Replaying 191 events inserted zero new rows. All 669 IDs in PostgreSQL matched an independent RPC read. [Reproduce the Sepolia recovery test](https://github.com/hieuvoq/chain-event-indexer#recovery-demo).
+- **RPC monitoring** · Two RPCs can agree and still be stale. The bot alerts when both stop advancing and again when they recover. [Try the bot locally](https://github.com/hieuvoq/rpc-watch-bot#try-it-locally).
 
-On two Ethereum mainnet forks, a wallet could transfer Digital Minimalism to another wallet. Selling **50% or 100%** reverted on both forks. The USDC control trade succeeded each time.
+</details>
 
-[Read the CRITICAL report](https://github.com/hieuvoq/erc20-check#mainnet-example-why-digital-minimalism-received-critical) · [See how FLOKI taxes were measured](https://github.com/hieuvoq/erc20-check#mainnet-example-why-floki-received-notice)
-
-### [chain-event-indexer](https://github.com/hieuvoq/chain-event-indexer) · What happens after a restart?
-
-The indexer caught up on Sepolia, then replayed **191 events** and inserted **zero new rows**. All 669 event IDs in PostgreSQL matched an independent RPC read. [Reproduce the recovery test](https://github.com/hieuvoq/chain-event-indexer#recovery-demo).
-
-### [rpc-watch-bot](https://github.com/hieuvoq/rpc-watch-bot) · What if both nodes get stuck at the same block?
-
-Two RPCs can agree and still be stale. This Telegram bot tracks how long their shared block height stays unchanged and sends a recovery alert when both advance. [Try it locally](https://github.com/hieuvoq/rpc-watch-bot#try-it-locally).
-
-## GitHub Wrapped · My work account [@hieuvq98](https://github.com/hieuvq98)
+<details>
+<summary><strong>GitHub Wrapped · Work account @hieuvq98</strong></summary>
 
 [![GitHub Wrapped for my work account @hieuvq98](https://git-wrapped.com/api/github/wrapped-card?username=hieuvq98&theme=0)](https://git-wrapped.com/profiles/hieuvq98)
+
+[Work profile](https://github.com/hieuvq98) · [Git Wrapped](https://git-wrapped.com/profiles/hieuvq98)
+
+</details>
