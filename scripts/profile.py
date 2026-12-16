@@ -7,7 +7,7 @@ import sys
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
-from chase import render_chase
+from chase import TIER, render_chase
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 PERSONAL, WORK = 'hieuvoq', 'hieuvq98'
@@ -101,11 +101,11 @@ class Profile:
         if dark:
             self.bg, self.tile, self.border = '#101e2f', '#15283d', '#29435c'
             self.ink, self.dim, self.teal, self.blue = '#eff6ff', '#aec5dc', '#56e0c9', '#79bfff'
-            self.levels = ['#20364b', '#185f62', '#188a81', '#24b8a6', '#64ebcb']
+            self.levels = ['#20364b', '#15776f', '#22baa5', '#87ffce']
         else:
             self.bg, self.tile, self.border = '#f4fafc', '#ffffff', '#cbdee8'
             self.ink, self.dim, self.teal, self.blue = '#0b213a', '#425e76', '#00776c', '#1565a8'
-            self.levels = ['#e0edf1', '#a0e4d6', '#4bcbba', '#10988d', '#00695e']
+            self.levels = ['#e0edf1', '#116359', '#11a48d', '#55e2b1']
 
     def panel(self, w, h, title, note):
         return [rect(1, 1, w-2, h-2, self.bg, 18, self.border),
@@ -165,22 +165,26 @@ class Profile:
         # Sixteen complete rolling weeks, with the most recent day at bottom right.
         start = self.end - 111 * DAY
         grid = {}
+        still = []
         for x in range(16):
             for y in range(7):
                 level = self.work[start + DAY * (7*x+y)][1]
                 grid[x, y] = level
-                p.append(rect(70+29*x, 65+30*y, 25, 26, self.levels[level], 6))
+                p.append(rect(70+29*x, 65+30*y, 25, 26, self.levels[0], 6))
+                if level:
+                    still.append(rect(70+29*x, 65+30*y, 25, 26, self.levels[TIER[level]], 6))
+        p.append('<g class="still">' + ''.join(still) + '</g>')
         for i in range(7):
             d = start + i * DAY
             if d.weekday() in (0, 2, 4):
                 weekday = ('Mon', 'Wed', 'Fri')[d.weekday()//2]
                 p.append(label(56, 83+30*i, weekday, self.dim, size, 500, 'end'))
-        p.append(render_chase(grid, self.end.isoformat(), self.dark))
-        p.append(label(20, 313, 'Less', self.dim, size))
-        for i,c in enumerate(self.levels):
-            p.append(rect(73+19*i,300,15,15,c,3))
-        p += [label(175, 313, 'More', self.dim, size),
-              label(574, 313, str(self.end), self.dim, size, 500, 'end')]
+        p.append(render_chase(grid, self.end.isoformat(), self.levels))
+        for i, name in enumerate(('Low', 'Med', 'High')):
+            x = 25 + i * (96 if mobile else 82)
+            p.append(rect(x, 299, 16, 16, self.levels[i+1], 4))
+            p.append(label(x+23, 313, name, self.dim, size))
+        p.append(label(574, 313, str(self.end), self.dim, size, 500, 'end'))
         return ''.join(p)
 
     def render(self, mobile):
@@ -200,7 +204,8 @@ class Profile:
 .sans {{font-family:Arial,Helvetica,sans-serif}}
 @keyframes blink {{50% {{opacity:0}}}}
 .cursor {{animation:blink 1.3s steps(1) infinite}}
-@media (prefers-reduced-motion:reduce) {{.snake {{display:none}} .cursor {{animation:none}}}}
+.still {{display:none}}
+@media (prefers-reduced-motion:reduce) {{.still {{display:inline}} .snake {{display:none}} .cursor {{animation:none}}}}
 </style>
 {content}</svg>
 """

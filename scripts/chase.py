@@ -1,27 +1,24 @@
-"""Plan a repeatable chase on the public contribution grid and render it as SVG."""
+"""Plan a daily, tier-ordered chase on the contribution grid."""
 from collections import deque
 from random import Random
 
 COLORS = ('#ff7364', '#ff9944', '#ffb54c', '#ffcb63', '#ffdd89')
-MEALS = 16
-SLOTS = 5
 TICK = 0.215
+# GitHub uses zero for empty days and four nonzero activity levels.
+TIER = (0, 1, 2, 3, 3)
 
 
-def distance(a, b):
-    return abs(a[0]-b[0]) + abs(a[1]-b[1])
-
-
-def chase(route, target, blocked, grid):
-    """Shortest clear route to this meal, preferring to continue straight."""
+def chase(route, targets, blocked, grid, rng):
+    """Find a nearby meal, avoiding the body and any other visible food."""
     queue = deque([(route[-1], [])])
     seen = set(blocked) | set(route[-len(COLORS):])
     while queue:
         cell, steps = queue.popleft()
-        if cell == target:
+        if cell in targets:
             return steps
         x, y = cell
         near = [(x+1, y), (x-1, y), (x, y+1), (x, y-1)]
+        rng.shuffle(near)
         if len(steps) + len(route) >= 2:
             px, py = (route[-2:] + steps)[-2]
             near.sort(key=lambda p: p != (2*x-px, 2*y-py))
@@ -32,48 +29,97 @@ def chase(route, target, blocked, grid):
     return []
 
 
+def schedule(loop, waves, rng):
+    """Spawn cells only after the tail has cleared them, including across the join."""
+    length = len(COLORS)
+    last = {cell: i-len(loop) for i, cell in enumerate(loop)}
+    meals = []
+    start = 0
+    for hits in waves:
+        cursor = start
+        for hit in hits:
+            for i in range(cursor, hit):
+                last[loop[i]] = i
+            cell = loop[hit]
+            earliest = max(start, last[cell] + length)
+            if hit == 0:
+                # This meal is caught on the wrap from the final frame to frame zero.
+                meals.append((len(loop)-1, 0))
+                last[cell] = hit
+                cursor = 1
+                continue
+            if earliest >= hit:
+                return []
+            # Keep a group lit initially, then introduce more cells as others vanish.
+            spawn = earliest
+            if rng.random() < 0.5:
+                spawn = rng.randint(earliest, max(earliest, hit-5))
+            meals.append((spawn, hit))
+            last[cell] = hit
+            cursor = hit+1
+        start = cursor-1
+    return meals
+
+
 def plan(levels, seed):
     rng = Random(seed)
-    # Reserve each destination so a later meal can never be crossed early.
-    for attempt in range(120):
-        # Fewer targets leave extra escape lanes on tightly clustered calendars.
-        count = MEALS - 3 * (attempt // 40)
-        foods = []
-        available = list(levels)
-        for _ in range(count):
-            cells = available
-            if foods:
-                cells = [p for p in cells if 4 <= distance(foods[-1], p) <= 10]
-            if len(foods) == count-1:
-                cells = [p for p in cells if 4 <= distance(foods[0], p) <= 10]
-            if not cells:
+    active = [p for p in levels if levels[p]]
+    if not active:
+        return [], []
+    # Distribute the real days of each tier across waves, visiting each exactly once.
+    count = max(1, min(3, len(active)//16))
+    for _ in range(50):
+        waves = [set() for _ in range(count)]
+        rng.shuffle(active)
+        for i, p in enumerate(sorted(active, key=lambda p: TIER[levels[p]])):
+            waves[i % count].add(p)
+        last = max(waves[-1], key=lambda p: TIER[levels[p]])
+        path = [last]
+        batches = []
+        for wave in waves:
+            hits = []
+            while wave:
+                tier = min(TIER[levels[p]] for p in wave)
+                targets = {p for p in wave if TIER[levels[p]] == tier}
+                if last in targets and len(targets) > 1:
+                    targets.remove(last)
+                steps = chase(path, targets, wave - targets, levels, rng)
+                if not steps:
+                    # A later cell may be crossed while still unlit.
+                    steps = chase(path, targets, set(), levels, rng)
+                if not steps:
+                    break
+                path.extend(steps)
+                wave.remove(path[-1])
+                hits.append(len(path)-2)
+            if wave:
                 break
-            weights = [(1 + levels[p])**2 for p in cells]
-            foods.append(rng.choices(cells, weights=weights)[0])
-            available = [p for p in available if distance(p, foods[-1]) > 1]
-        if len(foods) != count:
-            continue
-
-        path, hits = [foods[0]], []
-        for target in foods[1:] + foods[:1]:
-            steps = chase(path, target, set(foods) - {target}, levels)
-            if not steps or len(steps) > 14:
-                break
-            path.extend(steps)
-            hits.append(len(path)-1)
+            batches.append(hits)
         else:
-            # Validate the join before rotating to start one tick after a catch.
-            length = len(COLORS)
-            seam = path[-length:-1] + path[:length-1]
-            if any(len(set(seam[i:i+length])) < length for i in range(length-1)):
-                continue
             loop = path[1:]
-            eaten = [t-1 for t in hits]
-            # Each catch frees a slot. Refill it at a different cell a few ticks later.
-            meals = [((eaten[i-SLOTS] + rng.randint(2, 3)) % len(loop), t)
-                     for i, t in enumerate(eaten)]
-            return loop, meals
-    raise ValueError('Could not create a collision-free loop')
+            length = len(COLORS)
+            seam = loop[-length:] + loop[:length]
+            if len(loop) <= length or any(len(set(seam[i:i+length])) < length
+                                          for i in range(length+1)):
+                continue
+            meals = schedule(loop, batches, rng)
+            if meals:
+                return loop, meals
+    # A sparse or obstructed grid can lack a safe direct path. Visit its colored
+    # cells on separate passes of a closed circuit, still in ascending tier order.
+    circuit = [(x, y) for x in range(16) for y in
+               (range(1, 7) if x % 2 == 0 else range(6, 0, -1))]
+    circuit.extend((x, 0) for x in reversed(range(16)))
+    rng.shuffle(active)
+    circuit_start = circuit.index(min(active, key=lambda p: TIER[levels[p]]))
+    circuit = circuit[circuit_start:] + circuit[:circuit_start]
+    loop, hits = [], []
+    for tier in sorted({TIER[levels[p]] for p in active}):
+        for cell in circuit[1:] + circuit[:1]:
+            loop.append(cell)
+            if TIER[levels[cell]] == tier:
+                hits.append(len(loop)-1)
+    return loop, schedule(loop, [hits], rng)
 
 
 def center(cell):
@@ -81,31 +127,31 @@ def center(cell):
     return f'{82.5 + 29*x} {78 + 30*y}'
 
 
-def render_chase(levels, seed, dark):
+def render_chase(levels, seed, palette):
     loop, meals = plan(levels, seed)
+    if not meals:
+        return ''
     n = len(loop)
     timing = f'dur="{n*TICK:.3f}s" repeatCount="indefinite"'
     parts = ['<g class="snake">']
     for spawn, hit in meals:
-        cell = loop[hit]
-        level = levels[cell]
-        a, b = sorted((spawn/n, hit/n))
-        visible = '0;1;0;0' if spawn < hit else '1;0;1;1'
-        period = 1.18 - 0.11*level
+        x, y = loop[hit]
+        tier = TIER[levels[x, y]]
+        period = 1.6 - 0.22*tier
         phase = -0.13 * (hit % 7)
-        rim = '#ffeafa' if dark else '#781344'
+        if not hit:
+            times, visible = f'0;{spawn/n:.7f};1', '0;1;0'
+        elif not spawn:
+            times, visible = f'0;{hit/n:.7f};1', '1;0;0'
+        else:
+            times, visible = f'0;{spawn/n:.7f};{hit/n:.7f};1', '0;1;0;0'
         parts.append(
-            f'<g class="food" transform="translate({center(cell)})">'
+            f'<g class="food" data-tier="{tier}">'
             f'<animate attributeName="opacity" calcMode="discrete" values="{visible}" '
-            f'keyTimes="0;{a:.7f};{b:.7f};1" {timing}/>'
-            f'<g opacity="{0.72 + level*0.07:.2f}">'
-            f'<circle fill="#ff4095" r="11"><animate attributeName="opacity" '
-            f'values=".15;.85;.15" dur="{period:.2f}s" begin="{phase:.2f}s" repeatCount="indefinite"/></circle>'
-            f'<path fill="#ff337e" stroke="{rim}" stroke-width="1.6" '
-            'd="M0 -9 L3 -3 9 0 3 3 0 9 -3 3 -9 0 -3 -3 Z">'
-            f'<animateTransform attributeName="transform" type="scale" values=".73;1.12;.73" '
-            f'dur="{period:.2f}s" begin="{phase:.2f}s" repeatCount="indefinite"/></path>'
-            '<circle r="2.6" fill="#fff9c8"/></g></g>')
+            f'keyTimes="{times}" {timing}/>'
+            f'<rect x="{70+29*x}" y="{65+30*y}" width="25" height="26" rx="6" fill="{palette[tier]}">'
+            f'<animate attributeName="opacity" values="1;.55;1" dur="{period:.2f}s" '
+            f'begin="{phase:.2f}s" repeatCount="indefinite"/></rect></g>')
     # One linear interval per square keeps the food, head and tail on the same clock.
     for i in reversed(range(len(COLORS))):
         route = loop[-i:] + loop[:-i] if i else loop
