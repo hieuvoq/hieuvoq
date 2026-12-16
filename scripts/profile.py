@@ -57,26 +57,28 @@ def label(x, y, text, color, size=16, weight=500, anchor='start', font='mono'):
             f'font-weight="{weight}" text-anchor="{anchor}">{escape(str(text))}</text>')
 
 
-def terminal():
+def terminal(mobile):
+    width = 430 if mobile else 600
     cyan, dim, white, honey = '#58e5ce', '#a6bdd3', '#edf6ff', '#ffcc79'
-    p = [rect(1, 1, 598, 360, '#0b1929', 18, '#28435a'),
-         '<path d="M2 46H598" stroke="#294357"/>']
+    p = [rect(1, 1, width-2, 360, '#0b1929', 18, '#28435a'),
+         f'<path d="M2 46H{width-2}" stroke="#294357"/>']
     for x, c in zip([25, 45, 65], ['#ff737a', '#ffcb65', '#4fd6a4']):
         p.append(f'<circle cx="{x}" cy="24" r="6" fill="{c}"/>')
     p += [label(88, 30, 'hieuvoq@defi', cyan, 16, 700),
-          label(570, 30, '~/backend', dim, 15, 500, 'end'),
+          label(width-26, 30, '~/backend', dim, 15, 500, 'end'),
           label(26, 81, '❯ whoami', cyan, 17, 700),
-          label(26, 118, 'Hieu Vo', white, 28, 700),
-          label(168, 117, '// Backend Blockchain', honey, 21, 700),
-          '<path d="M26 138H572" stroke="#365469"/>']
+          label(26, 118, 'Hieu Vo', white, 23 if mobile else 28, 700),
+          label(143 if mobile else 168, 117, '// Backend Blockchain', honey, 18 if mobile else 21, 700),
+          f'<path d="M26 138H{width-26}" stroke="#365469"/>']
     lines = [('Focus', 'DEX routing · Swap simulation'),
-             ('Build', 'Indexers · Pricing APIs · RPC alerts'),
+             ('Build', 'Indexers · Pricing · Alerts' if mobile else 'Indexers · Pricing APIs · RPC alerts'),
              ('Stack', 'Go · Node.js · TypeScript'),
              ('Chains', 'EVM · Sui'),
              ('Contracts', 'Solidity · Move')]
     for i, (key, value) in enumerate(lines):
         y = 171 + i * 32
-        p += [label(26, y, key, cyan, 16, 700), label(149, y, value, white, 17)]
+        p += [label(20 if mobile else 26, y, key, cyan, 16, 700),
+              label(119 if mobile else 149, y, value, white, 16 if mobile else 17)]
     p += [label(26, 338, '❯', cyan, 18), label(49, 338, 'ls ~/projects', dim, 16),
           '<g class="cursor">' + rect(188, 324, 9, 17, cyan, 1) + '</g>']
     return ''.join(p)
@@ -150,8 +152,14 @@ class Profile:
             p.append(label(x+46, y+68, name, self.ink, 14, 600, 'middle', 'sans'))
         return ''.join(p)
 
-    def snake(self):
-        p = self.panel(600, 340, 'CONTRIBUTION SNAKE', f'@{WORK} · 16 weeks')
+    def snake(self, mobile):
+        if mobile:
+            p = [rect(1, 1, 598, 338, self.bg, 18, self.border),
+                 label(25, 39, '✦ CONTRIBUTION SNAKE', self.teal, 21, 700),
+                 label(573, 39, f'@{WORK} · 16 weeks', self.dim, 19, 500, 'end')]
+        else:
+            p = self.panel(600, 340, 'CONTRIBUTION SNAKE', f'@{WORK} · 16 weeks')
+        size = 19 if mobile else 14
         # Sixteen complete rolling weeks, with the most recent day at bottom right.
         start = self.end - 111 * DAY
         for x in range(16):
@@ -162,7 +170,7 @@ class Profile:
             d = start + i * DAY
             if d.weekday() in (0, 2, 4):
                 weekday = ('Mon', 'Wed', 'Fri')[d.weekday()//2]
-                p.append(label(56, 83+30*i, weekday, self.dim, 14, 500, 'end'))
+                p.append(label(56, 83+30*i, weekday, self.dim, size, 500, 'end'))
         # The closed path visits every cell once, returning along the top row.
         route = [(x, y) for x in range(16) for y in
                  (range(1, 7) if x%2 == 0 else range(6, 0, -1))]
@@ -174,20 +182,21 @@ class Profile:
             if i == 0:
                 p.append('<circle cx="-4" cy="-2" r="2.6"/><circle cx="4" cy="-2" r="2.6"/>')
             p.append(f'<animateMotion path="{path}" dur="27s" begin="{-6+i*(27/112):.4f}s" repeatCount="indefinite"/></g>')
-        p += ['</g>', label(28, 313, 'Less', self.dim, 14)]
+        p += ['</g>', label(20, 313, 'Less', self.dim, size)]
         for i,c in enumerate(self.levels):
             p.append(rect(73+19*i,300,15,15,c,3))
-        p += [label(175,313,'More',self.dim,14), label(574,313,str(self.end),self.dim,14,500,'end')]
+        p += [label(175, 313, 'More', self.dim, size),
+              label(574, 313, str(self.end), self.dim, size, 500, 'end')]
         return ''.join(p)
 
     def render(self, mobile):
         if mobile:
-            w, h = 600, 1710
-            positions = [(0,0,1), (0,380,600/430), (0,903,600/430), (0,1370,1)]
+            w, h = 600, 1878
+            positions = [(0,0,600/430), (0,523,600/430), (0,1046,600/430), (0,1538,1)]
         else:
             w, h = 1048, 720
             positions = [(0,0,1), (618,0,1), (0,380,1), (448,380,1)]
-        blocks = [terminal(), self.activity(), self.stack(), self.snake()]
+        blocks = [terminal(mobile), self.activity(), self.stack(), self.snake(mobile)]
         content = ''.join(f'<g transform="translate({x} {y}) scale({s})">{block}</g>\n'
                           for (x,y,s), block in zip(positions, blocks))
         return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">

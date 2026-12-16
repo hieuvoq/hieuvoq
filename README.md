@@ -6,10 +6,10 @@
 </picture>
 
 <p align="center">
-  <a href="https://github.com/hieuvoq/evm-log-diff">evm-log-diff</a> ·
-  <a href="https://github.com/hieuvoq/erc20-check">erc20-check</a> ·
-  <a href="https://github.com/hieuvoq/chain-event-indexer">chain-event-indexer</a> ·
-  <a href="https://github.com/hieuvoq/rpc-watch-bot">rpc-watch-bot</a>
+  <a href="https://github.com/hieuvoq/evm-log-diff">evm&#8209;log&#8209;diff</a> ·
+  <a href="https://github.com/hieuvoq/erc20-check">erc20&#8209;check</a> ·
+  <a href="https://github.com/hieuvoq/chain-event-indexer">chain&#8209;event&#8209;indexer</a> ·
+  <a href="https://github.com/hieuvoq/rpc-watch-bot">rpc&#8209;watch&#8209;bot</a>
 </p>
 
 <details>
