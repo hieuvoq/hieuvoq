@@ -1,4 +1,4 @@
-![Hieu Vo · Backend Blockchain · Go, Ethereum and PostgreSQL. Logs flow through an indexer into a database.](assets/backend-blockchain.svg)
+![Hieu Vo · Backend Blockchain · Go, Node and EVM. Logs flow through an indexer into a database.](assets/backend-blockchain.svg)
 
 I’m Hieu. I build Go tools to check what Ethereum indexers record, what tokens let traders do, and when RPC nodes fall behind.
 

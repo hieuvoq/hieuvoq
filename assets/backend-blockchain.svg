@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="194" viewBox="0 0 1000 194" role="img" aria-labelledby="title desc">
   <title id="title">Hieu Vo · Backend Blockchain</title>
-  <desc id="desc">Ethereum logs flow through a Go indexer into PostgreSQL.</desc>
+  <desc id="desc">Go, Node and EVM. Logs flow through an indexer into a database.</desc>
   <defs>
     <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse">
       <circle cx="9" cy="9" r="1" fill="#355475"/>
@@ -23,7 +23,7 @@
   <path d="M39 38l8 7-8 7m13 0h12" fill="none" stroke="#ffb544" stroke-width="3"/>
   <text x="76" y="51" class="mono" fill="#86defc">HIEU VO</text>
   <text x="36" y="112" fill="#f4f8ff" font-family="Arial,Helvetica,sans-serif" font-size="51" font-weight="700" letter-spacing="-1.8">Backend Blockchain</text>
-  <text x="40" y="155" class="mono" fill="#bcd1e9">Go  ·  Ethereum  ·  PostgreSQL</text>
+  <text x="40" y="155" class="mono" fill="#bcd1e9">Go  ·  Node  ·  EVM</text>
   <g fill="none" stroke="#315476" stroke-width="2.5">
     <path d="M625 80h96m57 0h95"/>
     <path class="flow" d="M625 80h96m57 0h95" stroke="#ffb544" stroke-width="4"/>
